@@ -6,13 +6,25 @@ use Illuminate\Database\Eloquent\Model;
 
 class Item extends Model
 {
-    protected $fillable = ['name', 'category_id', 'quantity', 'condition'];
+    protected $fillable = [
+        'name',
+        'total',
+        'repair_total',
+        'available_total',
+        'lending_total'
+    ];
 
-    public function category()
+    public function categories()
     {
-        return $this->belongsTo(Category::class, 'category_id');
+        return $this->belongsToMany(Category::class, 'category_details', 'item_id', 'categories_id');
     }
 
+    public function lendings()
+    {
+        return $this->belongsToMany(Lending::class, 'lending_details')
+            ->withPivot('total')
+            ->withTimestamps();
+    }
 
-
+    
 }

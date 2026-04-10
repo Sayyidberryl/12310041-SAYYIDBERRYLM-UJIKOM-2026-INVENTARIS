@@ -4,10 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Exports\AdminsExport;
+use App\Exports\OperatorsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class UserController extends Controller
 {
+    public function showAdmin()
+    {
+        $admins = User::where('role', 'admin')->latest()->get();
+        return view('user.admin-list', compact('admins'));
+    }
+
+    public function showOperator()
+    {
+        $operators = User::where('role', 'operator')->latest()->get();
+        return view('user.operator-list', compact('operators'));
+    }
+
+    public function addUserForm()
+    {
+        return view('user.add-user');
+    }
+
+    public function editUserForm($id)
+    {
+        $user = User::findOrFail($id);
+        return view('user.edit-user', compact('user'));
+    }
+
     public function getAdmin()
     {
         $users = User::where('role', 'admin')->latest()->get();
@@ -39,7 +66,8 @@ class UserController extends Controller
             'password' => Hash::make($plainPassword),
         ]);
 
-        return redirect()->back()->with('success', $plainPassword);
+        $route = $request->role == 'admin' ? 'show.admin' : 'show.operator';
+        return redirect()->route($route)->with('success', 'User berhasil ditambahkan. Password: ' . $plainPassword);
     }
 
     public function editUser(Request $request, $id)
@@ -63,13 +91,55 @@ class UserController extends Controller
 
         $user->update($data);
 
-        return redirect()->back()->with('success', 'User berhasil di update');
+        $route = $user->role == 'admin' ? 'show.admin' : 'show.operator';
+        return redirect()->route($route)->with('success', 'User berhasil diupdate');
     }
 
     public function deleteUser($id)
     {
         $user = User::findOrFail($id);
         $user->delete();
-        return redirect()->back()->with('success', 'user berhasil di delete');
+        $route = $user->role == 'admin' ? 'show.admin' : 'show.operator';
+        return redirect()->route($route)->with('success', 'User berhasil dihapus');
+    }
+
+    public function exportAdmins()
+    {
+        return Excel::download(new AdminsExport, 'admins.xlsx');
+    }
+
+    public function exportOperators()
+    {
+        return Excel::download(new OperatorsExport, 'operators.xlsx');
+    }
+
+    public function editProfileForm()
+    {
+        $user = Auth::user();
+        return view('user.edit-profile', compact('user'));
+    }
+
+    public function editProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|min:4'
+        ]);
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
+
+        return redirect()->route('edit.profile.form')->with('success', 'Profile berhasil diupdate');
     }
 }

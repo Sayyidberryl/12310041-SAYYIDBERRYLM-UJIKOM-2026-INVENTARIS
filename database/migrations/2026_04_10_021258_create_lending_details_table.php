@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('lending_id')->constrained('lendings')->onDelete('cascade');
             $table->foreignId('item_id')->constrained('items')->onDelete('cascade');
-            $table->integer('total');
+            $table->integer('total')->default(0);
             $table->timestamps();
         });
     }

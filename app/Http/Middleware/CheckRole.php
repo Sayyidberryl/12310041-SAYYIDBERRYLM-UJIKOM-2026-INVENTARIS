@@ -25,6 +25,6 @@ class CheckRole
             return $next($request);
         }
 
-        return redirect('/unauthorize');
+        return redirect('/login')->with('error', 'Anda tidak memiliki akses ke halaman ini');
     }
 }

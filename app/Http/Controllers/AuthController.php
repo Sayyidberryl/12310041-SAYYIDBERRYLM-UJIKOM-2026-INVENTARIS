@@ -22,7 +22,14 @@ class AuthController extends Controller
         $user = $request->only('email', 'password');
 
         if (Auth::attempt($user)) {
-            return redirect()->route('landing');
+            $user = Auth::user();
+            if ($user->role == 'admin') {
+                return redirect()->route('show.category');
+            } elseif ($user->role == 'operator') {
+                return redirect()->route('show.lending');
+            } else {
+                return redirect('/')->with('error', 'Role tidak dikenali');
+            }
         } else {
             return redirect()->back()->with('error', 'gagal login, silahkan coba lagi');
         }

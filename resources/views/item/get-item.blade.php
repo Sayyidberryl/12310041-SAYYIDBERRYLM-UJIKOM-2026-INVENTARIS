@@ -6,8 +6,10 @@
             <div class="col-md-12">
                 <h1>Items</h1>
                 <div class="container justify-content-end d-flex mb-1">
-                    <a href="" class="btn btn-success m-1">Export</a>
+                    <a href="{{ route('export.items') }}" class="btn btn-success m-1">Export</a>
+                    @if(auth()->user()->role == 'admin')
                     <a href="{{ route('add.item.form') }}" class="btn btn-primary m-1">Add</a>
+                    @endif
                 </div>
 
                 <table class="table table-striped table-hover">
@@ -15,28 +17,52 @@
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
-                            <th>Division</th>
+                            <th>Total</th>
+                            <th>Categories</th>
+                            <th>Available</th>
+                            <th>Repair</th>
+                            <th>Lending</th>
+                            @if(auth()->user()->role == 'admin')
                             <th>Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($categories as $category)
+                        @forelse($items->load('categories') as $item)
                             <tr>
-                                <td>{{ $category->id }}</td>
-                                <td>{{ $category->name }}</td>
-                                <td>{{ $category->divisionPj->name }}</td>
+                                <td>{{ $item->id }}</td>
+                                <td>{{ $item->name }}</td>
+                                <td>{{ $item->total }}</td>
                                 <td>
-                                    <a href="{{ route('edit.category.form', $category->id) }}" class="btn btn-sm btn-primary">Edit</a>
-                                    <form action="{{ route('delete.category', $category->id) }}" method="POST" class="d-inline">
+                                    @foreach($item->categories as $category)
+                                        <span class="badge bg-secondary">{{ $category->name }}</span>
+                                    @endforeach
+                                </td>
+                                <td>{{ $item->available_total }}</td>
+                                <td>{{ $item->repair_total }}</td>
+                                <td>
+                                    @if($item->lending_total > 0)
+                                        <a href="{{ route('show.lending.by.item', $item->id) }}" class="btn btn-sm btn-info">
+                                            {{ $item->lending_total }}
+                                        </a>
+                                    @else
+                                        {{ $item->lending_total }}
+                                    @endif
+                                </td>
+                                @if(auth()->user()->role == 'admin')
+                                <td>
+                                    <a href="{{ route('edit.item.form', $item->id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                    <form action="{{ route('delete.item', $item->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
                                     </form>
                                 </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center">No categories found</td>
+                                <td colspan="{{ auth()->user()->role == 'admin' ? 8 : 7 }}" class="text-center">No items found</td>
                             </tr>
                         @endforelse
                     </tbody>

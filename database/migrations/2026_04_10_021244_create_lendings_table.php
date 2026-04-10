@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('name'); 
             $table->string('description')->nullable();
-            $table->integer('total');
-            $table->foreignId('item_id')->constrained('items')->onDelete('cascade');
             $table->foreignId('edited_by')->constrained('users')->onDelete('cascade');
+            $table->date('date_borrowed');
+            $table->date('date_returned')->nullable();
             $table->timestamps();
         });
     }

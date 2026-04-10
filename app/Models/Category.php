@@ -10,6 +10,12 @@ class Category extends Model
 
     public function divisionPj()
     {
-        return $this->belongsTo(DivisionPj::class, 'division_pj_id');
+        return $this->belongsTo(DivisionPj::class);
     }
+
+    public function items()
+    {
+        return $this->belongsToMany(Item::class, 'category_details', 'categories_id', 'item_id');
+    }
+
 }

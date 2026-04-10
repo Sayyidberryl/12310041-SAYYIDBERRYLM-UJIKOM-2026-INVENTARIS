@@ -36,7 +36,7 @@ class CategoryController extends Controller
             'division_pj_id' => $request->division_pj_id
         ]);
 
-        return redirect()->back()->with('Success', 'Category berhasil di tambahkan');
+        return redirect()->route('show.category')->with('success', 'Category berhasil ditambahkan');
     }
 
     public function editCategoryForm($id)
@@ -61,13 +61,13 @@ class CategoryController extends Controller
             'division_pj_id' => $request->division_pj_id
         ]);
 
-        return redirect()->back()->with('Success', 'Category berhasil di update');
+        return redirect()->route('show.category')->with('success', 'Category berhasil diupdate');
     }
 
     public function deleteCategory($id)
     {
         $category = Category::findOrFail($id);
         $category->delete();
-        return redirect()->back()->with('Success', 'Data berhasil di hapus');
+        return redirect()->route('show.category')->with('success', 'Category berhasil dihapus');
     }
 }
