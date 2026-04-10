@@ -29,8 +29,8 @@
                         <td>{{ $lending->id }}</td>
                         <td>{{ $lending->name }}</td>
                         <td>{{ $lending->description }}</td>
-                        <td>{{ $lending->date_borrowed }}</td>
-                        <td>{{ $lending->date_returned }}</td>
+                        <td>{{ $lending->date_borrowed->format('Y-m-d H:i') }}</td>
+                        <td>{{ $lending->date_returned ? $lending->date_returned->format('Y-m-d H:i') : '' }}</td>
                         <td>
                             @foreach ($lending->items as $item)
                                 {{ $item->name }} ({{ $item->pivot->total }}), 

@@ -59,7 +59,7 @@ class LendingController extends Controller
         $lending = Lending::create([
             'name' => $request->name,
             'description' => $request->description,
-            'date_borrowed' => now(),
+            'date_borrowed' => now()->setTimezone('Asia/Jakarta'),
             'edited_by' => Auth::id() ?? 1
         ]);
 
@@ -91,7 +91,7 @@ class LendingController extends Controller
             return response()->json(['message' => 'sudah di kembalikan']);
         }
 
-        $lending->update(['date_returned' => now()]);
+        $lending->update(['date_returned' => now()->setTimezone('Asia/Jakarta')]);
 
         foreach ($lending->items as $item) {
             $item->lending_total -= $item->pivot->total;

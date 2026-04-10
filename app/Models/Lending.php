@@ -25,4 +25,19 @@ class Lending extends Model
     {
         return $this->belongsTo(User::class, 'edited_by');
     }
+
+    protected $casts = [
+    'date_borrowed' => 'datetime',
+    'date_returned' => 'datetime',
+];
+
+    public function getDateBorrowedAttribute($value)
+    {
+        return $value ? \Carbon\Carbon::parse($value)->setTimezone('Asia/Jakarta') : null;
+    }
+
+    public function getDateReturnedAttribute($value)
+    {
+        return $value ? \Carbon\Carbon::parse($value)->setTimezone('Asia/Jakarta') : null;
+    }
 }
